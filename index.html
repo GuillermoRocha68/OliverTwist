@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. Rocha’s English Class: Oliver Twist</title>
+    
+    <!-- External Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,700;1,400&family=Open+Sans:wght@400;600&display=swap');
+
+        :root {
+            /* 1920s England Theme Colors - Sepia, Charcoal, Brass, Muted Green */
+            --bg-color: #eaddcf; /* Sepia paper */
+            --container-bg: #f5f0e6;
+            --text-main: #2b2724;
+            --accent-gold: #a67c00;
+            --accent-dark: #1f2937;
+            --btn-primary: #3b3024;
+            --btn-hover: #544535;
+            --correct: #2e4a3b;
+            --incorrect: #8b3a3a;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Open Sans', sans-serif;
+            background-image: radial-gradient(#d3c5b3 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        h1, h2, h3, .serif {
+            font-family: 'Merriweather', serif;
+        }
+
+        /* Custom Dark Calendar Icon */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(100%) brightness(0%) contrast(100%);
+            cursor: pointer;
+        }
+
+        .step-container { display: none; }
+        .step-container.active { display: block; animation: fadeIn 0.4s ease-in-out; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        input[type="text"], textarea, input[type="date"] {
+            width: 100%;
+            background-color: #fcfbf9;
+            border: 1px solid #b8a99a;
+            border-radius: 4px;
+            padding: 0.5rem;
+            margin-top: 0.25rem;
+            color: #2b2724;
+            font-family: 'Open Sans', sans-serif;
+            transition: border-color 0.2s;
+        }
+        
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 2px rgba(166, 124, 0, 0.2);
+        }
+
+        input:disabled, textarea:disabled {
+            background-color: #e5e0d8;
+            color: #555;
+            cursor: not-allowed;
+        }
+
+        .feedback-text {
+            display: block;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            font-weight: 600;
+        }
+        .correct-text { color: var(--correct); }
+        .incorrect-text { color: var(--incorrect); }
+
+        .btn {
+            background-color: var(--btn-primary);
+            color: #fff;
+            padding: 0.5rem 1.25rem;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+        .btn:hover { background-color: var(--btn-hover); transform: translateY(-1px); }
+        .btn:disabled { background-color: #8c8273; cursor: not-allowed; transform: none; }
+        
+        .btn-outline {
+            background-color: transparent;
+            color: var(--btn-primary);
+            border: 2px solid var(--btn-primary);
+        }
+        .btn-outline:hover { background-color: var(--btn-primary); color: #fff; }
+
+        .hidden-content { display: none; margin-top: 1rem; padding: 1rem; background-color: #ebe3d5; border-left: 4px solid var(--accent-gold); }
+        .hidden-content.visible { display: block; }
+        
+        /* Inline input for fill-in-blanks */
+        .inline-input { width: 120px !important; display: inline-block; margin: 0 0.5rem; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto bg-[#f5f0e6] shadow-2xl rounded-lg overflow-hidden border border-[#d4c8b8]">
+        
+        <!-- Header -->
+        <header class="bg-[#1f2937] text-[#f5f0e6] p-6 text-center border-b-4 border-[#a67c00]">
+            <h1 class="text-3xl md:text-4xl font-bold mb-2">Mr. Rocha’s English Class</h1>
+            <h2 class="text-xl md:text-2xl text-[#d4af37] italic">Oliver Twist</h2>
+            
+            <div class="mt-6 flex flex-col md:flex-row justify-center gap-4 text-left max-w-lg mx-auto text-[#1f2937]">
+                <div class="flex-1">
+                    <label class="block text-sm font-semibold text-[#eaddcf] mb-1">Student Name</label>
+                    <input type="text" id="studentName" placeholder="Enter your full name" required>
+                </div>
+                <div class="flex-1">
+                    <label class="block text-sm font-semibold text-[#eaddcf] mb-1">Date</label>
+                    <input type="date" id="studentDate" required>
+                </div>
+            </div>
+        </header>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-[#d4c8b8] h-3">
+            <div id="progressBar" class="bg-[#a67c00] h-3 transition-all duration-500 ease-in-out" style="width: 16.66%;"></div>
+        </div>
+
+        <main class="p-6 md:p-10 relative">
+            
+            <!-- SECTION 1 -->
+            <div id="step-1" class="step-container active" data-step="1">
+                <h3 class="text-2xl font-bold mb-4 serif border-b-2 border-[#b8a99a] pb-2">Activity 1</h3>
+                
+                <button type="button" class="btn btn-outline mb-4" onclick="toggleContent('act1-intro')">Show / Hide Introduction</button>
+                <div id="act1-intro" class="hidden-content text-lg italic text-[#4a4036] mb-6">
+                    "Oliver is a poor orphan. He’s about ten years old and lives with other poor boys in the parish workhouse."
+                </div>
+
+                <div class="mb-6 p-4 bg-[#e5e0d8] rounded flex items-center gap-4 shadow-inner">
+                    <div class="bg-[#1f2937] text-white p-3 rounded-full">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                    </div>
+                    <div class="w-full">
+                        <label class="block text-sm font-bold mb-1">Audio 1</label>
+                        <audio controls class="w-full h-10">
+                            <source src="audio1.mp3" type="audio/mpeg">
+                            Your browser does not support the audio element.
+                        </audio>
+                    </div>
+                </div>
+
+                <div class="prose max-w-none text-[#3b3024] leading-relaxed mb-8 bg-[#fdfbf7] p-6 border border-[#e0d6c8] rounded shadow-sm">
+                    <h4 class="text-xl font-bold text-center mb-2 serif">OLIVER TWIST</h4>
+                    <p class="text-center italic mb-4 text-sm">(1838) Charles Dickens</p>
+                    <p class="mb-3">Oliver is a poor orphan. He’s about ten years old and lives with other poor boys in the parish workhouse.</p>
+                    <p class="mb-3">The boys ate in a large hall. There was a table at one end with a big saucepan on it. One of the masters, dressed in an apron, served the soup at mealtimes. Each boy had one bowl of thin soup and no more – except on very special occasions when he also had a small piece of bread.</p>
+                    <p class="mb-3">They never washed the bowls because the boys cleaned them with their spoons until they shone. The boys ate their soup very quickly and then sat and looked at the saucepan. They sucked any drops of soup from their fingers. The boys generally had excellent appetites, and they wanted more to eat, but they were afraid to ask. Oliver Twist and his companions suffered the slow torture of starvation for three months, and they were desperate with hunger. One day they decided they couldn’t continue like this. They had a meeting to choose a boy to ask the master for more food; they chose Oliver Twist.</p>
+                    <p class="mb-3">The evening arrived, and the boys went to the hall for supper. The master, in his cook’s uniform, stood near the big saucepan. He served the soup, and the boys said their prayers before eating. The boys ate the soup, and then they told Oliver to go. Oliver was desperate with hunger and misery. He stood up and walked to the master with his bowl and spoon in his hand. He said: “Please, sir, I want some more.”</p>
+                    <p class="mb-3">The master was a fat, healthy man, but he became very pale. He looked at the small rebel with astonishment for a few seconds and held onto the saucepan for support. The boys were too frightened to move.</p>
+                    <p class="mb-3">“What!” said the master finally.</p>
+                    <p class="mb-3">“Please, sir,” replied Oliver, “I want some more.”</p>
+                    <p class="mb-3">The master hit Oliver on the head and held him. He shouted for Mr. Bumble*. [...]</p>
+                    <p class="mb-3">Mr. Bumble ran into the meeting of the directors of the orphanage.</p>
+                    <p class="mb-3">“Excuse me, gentlemen! Oliver Twist has asked for more!”</p>
+                    <p class="mb-3">There was silence.</p>
+                    <p class="mb-3">“For more!” said one of the gentlemen. “Do I understand correctly that he ate his soup, and then he asked for more?”</p>
+                    <p class="mb-3">“He did, sir,” replied Mr. Bumble.</p>
+                    <p class="mb-3">After a long discussion, the gentlemen put Oliver into a small, dark room all alone. The next morning, they put a notice on the gate: “Apprentice available. Price £5.” They didn’t want Oliver at the orphanage any longer.</p>
+                    <p class="text-sm mt-4 italic border-t pt-2">* A church official at the workhouse</p>
+                </div>
+
+                <h4 class="font-bold text-lg mb-4">Read the text again. Answer the questions.</h4>
+                <div class="space-y-4" id="form-act1">
+                    <div class="question-block" data-keywords="master,apron">
+                        <label>1. Who served the boys and what did he wear?</label>
+                        <input type="text" class="q-input">
+                        <span class="feedback-text"></span>
+                        <span class="correct-answer hidden text-sm text-[#4a4036] mt-1">Expected: One of the masters served the boys. He wore an apron.</span>
+                    </div>
+                    <div class="question-block" data-keywords="hungry,desperate">
+                        <label>2. How were the boys feeling when they made their plan?</label>
+                        <input type="text" class="q-input">
+                        <span class="feedback-text"></span>
+                        <span class="correct-answer hidden text-sm text-[#4a4036] mt-1">Expected: The boys were feeling hungry (desperate with hunger) when they made their plan.</span>
+                    </div>
+                    <div class="question-block" data-keywords="hungry,unhappy">
+                        <label>3. How did Oliver feel when he spoke to the master?</label>
+                        <input type="text" class="q-input">
+                        <span class="feedback-text"></span>
+                        <span class="correct-answer hidden text-sm text-[#4a4036] mt-1">Expected: Oliver felt hungry and unhappy when he spoke to the master.</span>
+                    </div>
+                    <div class="question-block" data-keywords="church,official,directors">
+                        <label>4. Who is Mr. Bumble and what did he do?</label>
+                        <input type="text" class="q-input">
+                        <span class="feedback-text"></span>
+                        <span class="correct-answer hidden text-sm text-[#4a4036] mt-1">Expected: Mr. Bumble is a church official at the workhouse. He told the directors of the orphanage that Oliver asked for more food.</span>
+                    </div>
+                    <div class="question-block" data-keywords="small,dark,room">
+                        <label>5. Where did Oliver spend the night?</label>
+                        <input type="text" class="q-input">
+                        <span class="feedback-text"></span>
+                        <span class="correct-answer hidden text-sm text-[#4a4036] mt-1">Expected: Oliver spent the night in a small, dark room.</span>
+                    </div>
+                </div>
+                
+                <div class="mt-6">
+                    <button class="btn w-full md:w-auto check-btn" onclick="checkAnswers(1)">Check Answers</button>
+                </div>
+            </div>
+
+            <!-- SECTION 2 -->
+            <div id="step-2" class="step-container" data-step="2">
+                <h3 class="text-2xl font-bold mb-4 serif border-b-2 border-[#b8a99a] pb-2">Activity 2</h3>
+                <h4 class="font-bold text-lg mb-4">Answer the questions based on the text.</h4>
+                
+                <div class="space-y-4" id="form-act2">
+                    <div class="question-block" data-keywords="hungry,food,bowls,clean">
+                        <label>1. Why do you think the boys’ bowls shone?</label>
+                        <textarea class="q-input h-20"></textarea>
+                        <span class="feedback-text"></span>
+                        <span class="correct-answer hidden text-sm text-[#4a4036] mt-1">Expected: They were so hungry that they didn't leave any food in their bowls.</span>
+                    </div>
+                    <div class="question-block" data-keywords="food,afraid,difficult,unhappy">
+                        <label>2. What do you learn about the boys’ lives?</label>
+                        <textarea class="q-input h-20"></textarea>
+                        <span class="feedback-text"></span>
+                        <span class="correct-answer hidden text-sm text-[#4a4036] mt-1">Expected: The boys didn't have enough food; they were afraid of the master; they probably had difficult, unhappy lives.</span>
+                    </div>
+                    <div class="question-block" data-keywords="angrily,rude,shocked">
+                        <label>3. How did the master and directors react to Oliver’s request and why?</label>
+                        <textarea class="q-input h-20"></textarea>
+                        <span class="feedback-text"></span>
+                        <span class="correct-answer hidden text-sm text-[#4a4036] mt-1">Expected: They reacted angrily. It was probably the first time a boy had dared to ask for more food. They might have thought Oliver was rude. They thought they gave the boys enough to eat.</span>
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <button class="btn w-full md:w-auto check-btn" onclick="checkAnswers(2)">Check Answers</button>
+                </div>
+            </div>
+
+            <!-- SECTION 3 -->
+            <div id="step-3" class="step-container" data-step="3">
+                <h3 class="text-2xl font-bold mb-4 serif border-b-2 border-[#b8a99a] pb-2">Activity 3</h3>
+                
+                <button type="button" class="btn btn-outline mb-4" onclick="toggleContent('glossary')">Show / Hide Glossary</button>
+                <div id="glossary" class="hidden-content mb-6">
+                    <h4 class="font-bold mb-2">Glossary</h4>
+                    <ul class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
+                        <li><strong>orphan:</strong> a child whose parents are dead</li>
+                        <li><strong>saucepan:</strong> a big, round pan used for cooking things like soup</li>
+                        <li><strong>suck:</strong> to pull in liquid through your mouth</li>
+                        <li><strong>appetite:</strong> the feeling that you want to eat</li>
+                        <li><strong>starvation:</strong> the state of not having food for a long time</li>
+                        <li><strong>desperate:</strong> needing or wanting something very much</li>
+                        <li><strong>hunger:</strong> the feeling you have when you need to eat</li>
+                        <li><strong>misery:</strong> great unhappiness</li>
+                        <li><strong>orphanage:</strong> a building where orphans live</li>
+                        <li><strong>apprentice:</strong> someone who works for a skilled person for low pay in return for learning skills</li>
+                    </ul>
+                </div>
+
+                <h4 class="font-bold text-lg mb-4">Complete the sentences with the correct words from the glossary in the correct form.</h4>
+                <div class="space-y-6 leading-relaxed" id="form-act3">
+                    <div class="question-block" data-exact="starvation">
+                        1. Despite improvements in agriculture and technology, thousands of people still died of 
+                        <input type="text" class="q-input inline-input text-center"> in England in the 1840s.
+                        <span class="feedback-text block mt-1"></span>
+                    </div>
+                    <div class="question-block" data-exact="orphanage">
+                        2. When their parents died, brothers and sisters would look after their younger relatives to stop them from being put in an 
+                        <input type="text" class="q-input inline-input text-center"> .
+                        <span class="feedback-text block mt-1"></span>
+                    </div>
+                    <div class="question-block" data-exact="saucepans">
+                        3. In 1833, children as young as nine worked for eight hours a day in factories making items such as 
+                        <input type="text" class="q-input inline-input text-center"> .
+                        <span class="feedback-text block mt-1"></span>
+                    </div>
+                    <div class="question-block" data-exact="hunger">
+                        4. Meals in workhouses were poor. Although people living in them often experienced 
+                        <input type="text" class="q-input inline-input text-center"> , at least they didn’t starve.
+                        <span class="feedback-text block mt-1"></span>
+                    </div>
+                    <div class="question-block" data-exact="apprentices">
+                        5. <input type="text" class="q-input inline-input text-center"> weren’t just poor children who worked in factories. Children from wealthy families could become doctors and lawyers in this way.
+                        <span class="feedback-text block mt-1"></span>
+                    </div>
+                    <div class="question-block" data-exact="desperate">
+                        6. Families were <input type="text" class="q-input inline-input text-center"> to avoid going into the workhouse. In the workhouse, children as young as seven were separated from their parents, and life was hard.
+                        <span class="feedback-text block mt-1"></span>
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <button class="btn w-full md:w-auto check-btn" onclick="checkAnswers(3)">Check Answers</button>
+                </div>
+            </div>
+
+            <!-- SECTION 4 -->
+            <div id="step-4" class="step-container" data-step="4">
+                <h3 class="text-2xl font-bold mb-4 serif border-b-2 border-[#b8a99a] pb-2">Activity 4</h3>
+                
+                <div class="mb-6 p-4 bg-[#e5e0d8] rounded flex items-center gap-4 shadow-inner">
+                    <div class="bg-[#1f2937] text-white p-3 rounded-full">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                    </div>
+                    <div class="w-full">
+                        <label class="block text-sm font-bold mb-1">Audio 2</label>
+                        <audio controls class="w-full h-10">
+                            <source src="audio2.mp3" type="audio/mpeg">
+                            Your browser does not support the audio element.
+                        </audio>
+                    </div>
+                </div>
+
+                <h4 class="font-bold text-lg mb-4">Listen to the next part of the story. Complete the sentences.</h4>
+                <div class="space-y-6 leading-relaxed" id="form-act4">
+                    <div class="question-block" data-exact="70,seventy">
+                        1. London was <input type="text" class="q-input inline-input text-center"> miles away.
+                        <span class="feedback-text block mt-1"></span>
+                    </div>
+                    <div class="question-block" data-exact="work">
+                        2. Oliver decided to go to London because he could find <input type="text" class="q-input inline-input text-center"> there.
+                        <span class="feedback-text block mt-1"></span>
+                    </div>
+                    <div class="question-block flex flex-wrap items-center gap-2" data-exact="shirt|bread">
+                        3. He only had one <input type="text" class="q-input inline-input text-center" data-index="0"> , some socks, a piece of <input type="text" class="q-input inline-input text-center" data-index="1"> , and a penny.
+                        <span class="feedback-text block mt-1 w-full"></span>
+                    </div>
+                    <div class="question-block flex flex-wrap items-center gap-2" data-exact="frightened|cold|hungry">
+                        4. When he slept in the field, he felt <input type="text" class="q-input inline-input text-center" data-index="0"> , <input type="text" class="q-input inline-input text-center" data-index="1"> , <input type="text" class="q-input inline-input text-center" data-index="2"> and alone.
+                        <span class="feedback-text block mt-1 w-full"></span>
+                    </div>
+                    <div class="question-block" data-exact="feet">
+                        5. His <input type="text" class="q-input inline-input text-center"> hurt.
+                        <span class="feedback-text block mt-1"></span>
+                    </div>
+                    <div class="question-block flex flex-wrap items-center gap-2" data-exact="boy|food">
+                        6. In a town near London, he met a <input type="text" class="q-input inline-input text-center" data-index="0"> . He shared some <input type="text" class="q-input inline-input text-center" data-index="1"> with Oliver.
+                        <span class="feedback-text block mt-1 w-full"></span>
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <button class="btn w-full md:w-auto check-btn" onclick="checkAnswers(4)">Check Answers</button>
+                </div>
+            </div>
+
+            <!-- SECTION 5 -->
+            <div id="step-5" class="step-container" data-step="5">
+                <h3 class="text-2xl font-bold mb-4 serif border-b-2 border-[#b8a99a] pb-2">Activity 5</h3>
+                
+                <div class="mb-6 p-2 bg-[#1f2937] rounded-lg shadow-lg">
+                    <video controls class="w-full rounded" poster="data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='400' viewBox='0 0 800 400'%3E%3Crect fill='%23333' width='800' height='400'/%3E%3Ctext fill='%23fff' x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='24'%3EVideo 1 Placeholder%3C/text%3E%3C/svg%3E">
+                        <source src="video1.mp4" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+
+                <h4 class="font-bold text-lg mb-4">Watch the video. Write a summary.</h4>
+                <div id="form-act5">
+                    <div class="question-block" data-type="summary">
+                        <textarea class="q-input h-32 w-full" placeholder="Type your summary here..."></textarea>
+                        <span class="feedback-text mt-2 block"></span>
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <button class="btn w-full md:w-auto check-btn" onclick="checkAnswers(5)">Check Answers</button>
+                </div>
+            </div>
+
+            <!-- SECTION 6 -->
+            <div id="step-6" class="step-container" data-step="6">
+                <h3 class="text-2xl font-bold mb-4 serif border-b-2 border-[#b8a99a] pb-2">Activity 6: Reflection</h3>
+                <h4 class="font-bold text-lg mb-4">Reflect on what you learned today and write what you understood.</h4>
+                <p class="text-sm italic text-[#544535] mb-4">Note: This section is for your own reflection and is not graded, but will be included in your final report.</p>
+                
+                <div id="form-act6">
+                    <div class="question-block" data-type="ungraded">
+                        <textarea class="q-input h-40 w-full" placeholder="Write your reflection here..."></textarea>
+                    </div>
+                </div>
+                
+                <div class="mt-8 text-center bg-[#eaddcf] p-6 border-2 border-dashed border-[#a67c00] rounded">
+                    <h3 class="text-xl font-bold mb-2">Ready to finish?</h3>
+                    <p class="text-sm mb-4">Make sure you have checked your answers in all previous activities.</p>
+                    <button class="btn bg-[#2e4a3b] hover:bg-[#1a2d23] text-lg px-8 py-3 w-full md:w-auto shadow-lg" onclick="submitWork()">Submit Activity & Generate PDF</button>
+                </div>
+            </div>
+
+            <!-- RESULTS SECTION -->
+            <div id="step-results" class="step-container">
+                <h2 class="text-3xl font-bold text-center mb-6 serif text-[#1f2937]">Results & Recommendations</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center mb-8 bg-white p-6 rounded-lg shadow">
+                    <div>
+                        <h3 class="text-2xl font-bold mb-2">Score: <span id="finalScoreText" class="text-[#a67c00]"></span></h3>
+                        <p id="recommendationText" class="text-lg leading-relaxed text-[#4a4036]"></p>
+                    </div>
+                    <div class="w-full max-w-xs mx-auto">
+                        <canvas id="resultsChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-8">
+                    <button class="btn bg-[#a67c00] hover:bg-[#8c6900] text-lg px-8 py-3 shadow-lg flex items-center justify-center gap-2 mx-auto" onclick="generatePDF()">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        Download PDF Report
+                    </button>
+                    <p class="text-sm mt-3 font-semibold text-[#8b3a3a]">Send PDF results by WhatsApp to Mr. Rocha to get credit: 33-3497-1997</p>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div id="nav-buttons" class="mt-8 flex justify-between border-t border-[#d4c8b8] pt-4">
+                <button id="btnPrev" class="btn btn-outline flex items-center gap-2" onclick="changeStep(-1)" disabled>
+                    &larr; Previous
+                </button>
+                <button id="btnNext" class="btn flex items-center gap-2" onclick="changeStep(1)">
+                    Next &rarr;
+                </button>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Hidden Container for PDF Generation -->
+    <div id="pdf-container" style="display:none; background: white; padding: 40px; color: #1f2937; font-family: 'Open Sans', sans-serif;">
+        <div style="text-align: center; border-bottom: 3px solid #a67c00; padding-bottom: 20px; margin-bottom: 20px;">
+            <p style="color: #d93025; font-weight: bold; font-size: 16px; margin-bottom: 10px;">Send PDF results by WhatsApp to Mr. Rocha to get credit: 33-3497-1997</p>
+            <h1 style="font-family: 'Merriweather', serif; font-size: 28px; margin: 0; color: #1f2937;">Oliver Twist - Activity Report</h1>
+            <p style="font-size: 18px; color: #555; margin-top: 10px;">Student: <span id="pdfName" style="font-weight: bold;"></span> | Date: <span id="pdfDate" style="font-weight: bold;"></span></p>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <div style="flex: 1;">
+                <h2 style="font-size: 24px; margin:0;">Total Score: <span id="pdfScore" style="color: #a67c00;"></span></h2>
+            </div>
+            <div style="width: 200px; height: 200px;">
+                <img id="pdfChartImage" style="width: 100%; height: auto;" />
+            </div>
+        </div>
+
+        <div id="pdf-responses">
+            <!-- Content injected via JS -->
+        </div>
+    </div>
+
+    <script>
+        // State
+        let currentStep = 1;
+        const totalSteps = 6;
+        let stepStatus = { 1: false, 2: false, 3: false, 4: false, 5: false }; // True if checked
+        let metrics = { correct: 0, incorrect: 0, totalGraded: 0 };
+        let allResponses = []; // Store data for PDF
+
+        // Navigation Logic
+        function changeStep(direction) {
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+            currentStep += direction;
+            document.getElementById(`step-${currentStep}`).classList.add('active');
+            
+            // Update UI
+            document.getElementById('btnPrev').disabled = currentStep === 1;
+            
+            const navButtons = document.getElementById('nav-buttons');
+            if (currentStep > totalSteps) {
+                navButtons.style.display = 'none'; // Hide nav on results
+            } else {
+                navButtons.style.display = 'flex';
+                document.getElementById('btnNext').style.display = currentStep === totalSteps ? 'none' : 'flex';
+            }
+
+            // Update Progress Bar (out of 6 steps)
+            const progress = (currentStep / totalSteps) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+        }
+
+        function toggleContent(id) {
+            const el = document.getElementById(id);
+            el.classList.toggle('visible');
+        }
+
+        // Checking Logic
+        function checkAnswers(step) {
+            if (stepStatus[step]) return; // Already checked
+
+            const container = document.getElementById(`form-act${step}`);
+            const blocks = container.querySelectorAll('.question-block');
+            let stepScore = 0;
+            let stepTotal = blocks.length;
+
+            blocks.forEach((block, index) => {
+                const inputs = block.querySelectorAll('.q-input');
+                const feedback = block.querySelector('.feedback-text');
+                const correctAnswerSpan = block.querySelector('.correct-answer');
+                
+                let isCorrect = false;
+                let userText = "";
+
+                if (block.dataset.keywords) {
+                    // Keyword match (Activities 1 & 2)
+                    userText = inputs[0].value.trim().toLowerCase();
+                    const keywords = block.dataset.keywords.split(',');
+                    // Correct if contains at least one keyword (generous grading for open text)
+                    isCorrect = keywords.some(kw => userText.includes(kw));
+                    if (userText.length < 3) isCorrect = false;
+
+                } else if (block.dataset.exact) {
+                    // Exact match or multi-part exact match (Activities 3 & 4)
+                    if (inputs.length > 1) {
+                        // Multi-input (e.g. Activity 4 Q3, Q4, Q6)
+                        const expectedParts = block.dataset.exact.split('|');
+                        let partsCorrect = 0;
+                        userText = [];
+                        inputs.forEach(inp => {
+                            const val = inp.value.trim().toLowerCase();
+                            userText.push(val);
+                            if (expectedParts.some(ep => ep.split(',').includes(val))) {
+                                partsCorrect++;
+                            }
+                        });
+                        isCorrect = (partsCorrect === inputs.length);
+                        userText = userText.join(', ');
+                    } else {
+                        // Single input
+                        userText = inputs[0].value.trim().toLowerCase();
+                        const accepted = block.dataset.exact.split(',');
+                        isCorrect = accepted.includes(userText);
+                    }
+                } else if (block.dataset.type === 'summary') {
+                    // Summary grading (Activity 5) - simple word count check
+                    userText = inputs[0].value.trim();
+                    isCorrect = userText.split(/\s+/).length >= 10;
+                }
+
+                // Update UI based on correctness
+                if (isCorrect) {
+                    feedback.textContent = "✔️ Correct";
+                    feedback.className = "feedback-text correct-text";
+                    stepScore++;
+                    metrics.correct++;
+                } else {
+                    feedback.textContent = "❌ Incorrect or Incomplete";
+                    feedback.className = "feedback-text incorrect-text";
+                    metrics.incorrect++;
+                    if (correctAnswerSpan) correctAnswerSpan.classList.remove('hidden');
+                }
+
+                metrics.totalGraded++;
+
+                // Disable inputs
+                inputs.forEach(inp => {
+                    inp.disabled = true;
+                    // Save for PDF
+                    allResponses.push({
+                        activity: step,
+                        qNum: index + 1,
+                        question: block.querySelector('label') ? block.querySelector('label').innerText : `Question ${index + 1}`,
+                        response: inp.value || "No answer provided",
+                        isCorrect: isCorrect,
+                        expected: block.dataset.exact || block.dataset.keywords || "Subjective / Keyword based"
+                    });
+                });
+            });
+
+            // Mark step as checked
+            stepStatus[step] = true;
+            const btn = document.querySelector(`#step-${step} .check-btn`);
+            btn.disabled = true;
+            btn.innerText = `Checked (${stepScore}/${stepTotal})`;
+            btn.classList.replace('btn', 'bg-gray-400');
+        }
+
+        // Submit and Calculate Final Results
+        function submitWork() {
+            // Validate Name and Date
+            const sName = document.getElementById('studentName').value;
+            const sDate = document.getElementById('studentDate').value;
+
+            if (!sName || !sDate) {
+                alert("Please enter your name and date at the top before submitting.");
+                return;
+            }
+
+            // Auto-check any unchecked graded activities
+            for(let i=1; i<=5; i++) {
+                if(!stepStatus[i]) checkAnswers(i);
+            }
+
+            // Record Activity 6 (ungraded)
+            const reflection = document.querySelector('#step-6 textarea').value;
+            allResponses.push({
+                activity: 6,
+                qNum: 1,
+                question: "Reflection",
+                response: reflection || "No reflection provided",
+                isCorrect: null, // Ungraded
+                expected: "N/A"
+            });
+
+            // Calculate percentage
+            const percentage = metrics.totalGraded > 0 ? Math.round((metrics.correct / metrics.totalGraded) * 100) : 0;
+            
+            // Populate Results UI
+            document.getElementById('finalScoreText').innerText = `${percentage}% (${metrics.correct}/${metrics.totalGraded})`;
+            
+            const recEl = document.getElementById('recommendationText');
+            if (percentage >= 80) {
+                recEl.innerHTML = "<strong>Excellent work!</strong> You have a strong understanding of Oliver Twist and the vocabulary. Keep reading classic literature!";
+            } else if (percentage >= 50) {
+                recEl.innerHTML = "<strong>Good effort!</strong> You grasped the main concepts, but review the glossary and the audio sections to strengthen your comprehension.";
+            } else {
+                recEl.innerHTML = "<strong>Needs Review.</strong> It looks like this was challenging. Please reread the text carefully and practice the vocabulary words.";
+            }
+
+            // Draw Chart
+            const ctx = document.getElementById('resultsChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Correct', 'Incorrect'],
+                    datasets: [{
+                        data: [metrics.correct, metrics.incorrect],
+                        backgroundColor: ['#2e4a3b', '#8b3a3a'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+
+            // Transition to Results step
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+            currentStep = 7; // Results logic step
+            document.getElementById('step-results').classList.add('active');
+            document.getElementById('nav-buttons').style.display = 'none';
+            document.getElementById('progressBar').style.width = '100%';
+            
+            // Prepare PDF Data secretly
+            preparePDFContent(sName, sDate, percentage);
+        }
+
+        function preparePDFContent(name, date, percentage) {
+            document.getElementById('pdfName').innerText = name;
+            document.getElementById('pdfDate').innerText = date;
+            document.getElementById('pdfScore').innerText = `${percentage}%`;
+
+            const container = document.getElementById('pdf-responses');
+            container.innerHTML = '';
+
+            let currentAct = 0;
+
+            allResponses.forEach(res => {
+                if (res.activity !== currentAct) {
+                    currentAct = res.activity;
+                    const header = document.createElement('h3');
+                    header.style.cssText = "background: #f5f0e6; padding: 10px; border-left: 4px solid #a67c00; margin-top: 20px; font-family: 'Merriweather', serif;";
+                    header.innerText = `Activity ${currentAct}`;
+                    container.appendChild(header);
+                }
+
+                const item = document.createElement('div');
+                item.style.cssText = "margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #eee;";
+                
+                let statusBadge = '';
+                if (res.isCorrect === true) statusBadge = '<span style="color: green; font-weight: bold;">[✓ Correct]</span>';
+                else if (res.isCorrect === false) statusBadge = '<span style="color: red; font-weight: bold;">[✗ Incorrect]</span>';
+                else statusBadge = '<span style="color: gray; font-weight: bold;">[Ungraded]</span>';
+
+                item.innerHTML = `
+                    <p style="margin: 0 0 5px 0; font-weight: bold;">${res.question} ${statusBadge}</p>
+                    <p style="margin: 0 0 5px 0; color: #444;"><strong>Your Answer:</strong> ${res.response}</p>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function generatePDF() {
+            const btn = document.querySelector('button[onclick="generatePDF()"]');
+            btn.innerText = "Generating PDF...";
+            btn.disabled = true;
+
+            // Convert canvas to image for PDF compatibility
+            const chartCanvas = document.getElementById('resultsChart');
+            const imgUrl = chartCanvas.toDataURL('image/png');
+            document.getElementById('pdfChartImage').src = imgUrl;
+
+            const element = document.getElementById('pdf-container');
+            const mainUi = document.querySelector('.max-w-4xl');
+
+            // Temporarily hide the main UI and show the PDF container so it renders at the absolute top cleanly
+            mainUi.style.display = 'none';
+            element.style.display = 'block';
+
+            const studentName = document.getElementById('studentName').value || "Student";
+            const safeName = studentName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+
+            const opt = {
+                margin:       10,
+                filename:     `Oliver_Twist_Results_${safeName}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, scrollY: 0 },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                element.style.display = 'none'; // Hide PDF container again
+                mainUi.style.display = ''; // Restore main UI
+                
+                btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg> Download PDF Report`;
+                btn.disabled = false;
+            });
+        }
+    </script>
+</body>
+</html>
